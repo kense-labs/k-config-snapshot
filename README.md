@@ -1,6 +1,6 @@
 # k-config-snapshot
 
-K0220 · 生效配置快照 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0220 · 生效配置快照 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 生效配置不可变快照，冻结时按字典序规范化键并计算 FNV-1a 64 位摘要，拒绝冻结后修改或空快照。
 
@@ -11,7 +11,7 @@ K0220 · 生效配置快照 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_snapshot;`：
 
 ```sh
-k add kense-labs/k-config-snapshot --version "^0.1.0"
+k add kense-labs/k-config-snapshot --version "^0.1.1"
 k lock
 k audit
 ```
