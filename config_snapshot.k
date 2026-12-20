@@ -1,0 +1,80 @@
+namespace config_snapshot;
+
+import std;
+import .internal.core;
+
+struct SnapItem {
+    key: u8[..31] = "",
+    val: u8[..63] = "",
+}
+
+struct Snapshot {
+    items:  SnapItem[16] = [SnapItem { .. }; 16],
+    count:  i64          = 0,
+    frozen: bool         = false,
+    digest: u64          = 0,
+}
+
+fn snapshot_diagnostic(rc: i64) -> const u8[:] {
+    if rc == 0 {
+        return "ok";
+    }
+    if rc == 1 {
+        return "already_frozen";
+    }
+    if rc == 2 {
+        return "empty_snapshot";
+    }
+    return "invalid_entry";
+}
+
+fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {
+    let locked = snap.frozen;
+    if locked {
+        return 1;
+    }
+    if key.len == 0 || key.len > 31 || val.len > 63 {
+        return 3;
+    }
+    for i in snap.count {
+        if snap.items[i].key[..] == key {
+            snap.items[i].val = val;
+            return 0;
+        }
+    }
+    if snap.count >= 16 {
+        return 3;
+    }
+    snap.items[snap.count] = SnapItem { key: key, val: val };
+    snap.count += 1;
+    return 0;
+}
+
+fn freeze_config(snap: Snapshot&) -> i64 {
+    if snap.frozen {
+        return 1;
+    }
+    if snap.count == 0 {
+        return 2;
+    }
+    // Insertion sort by key for canonical order-independent digest
+    for i in 1..snap.count {
+        var j = i;
+        while j > 0 && core::cmp_bytes(snap.items[j - 1].key[..], snap.items[j].key[..]) > 0 {
+            let tmp = snap.items[j - 1];
+            snap.items[j - 1] = snap.items[j];
+            snap.items[j] = tmp;
+            j -= 1;
+        }
+    }
+    var h: u64 = 14695981039346656037;
+    for i in snap.count {
+        h = core::fnv1a_step(h, snap.items[i].key[..]);
+        h = core::fnv1a_step(h, "=");
+        h = core::fnv1a_step(h, snap.items[i].val[..]);
+        h = core::fnv1a_step(h, "\n");
+    }
+    snap.digest = h;
+    snap.frozen = true;
+    return 0;
+}
