@@ -5,7 +5,7 @@ import std;
 fn fnv1a_step(h: u64, data: const u8[:]) -> u64 {
     var acc = h;
     for i in data.len {
-        acc ^= data[i] as u64;
+        acc ^= data[i];
         acc *= 1099511628211;
     }
     return acc;
@@ -21,11 +21,5 @@ fn cmp_bytes(a: const u8[:], b: const u8[:]) -> i64 {
             return 1;
         }
     }
-    if a.len < b.len {
-        return -1;
-    }
-    if a.len > b.len {
-        return 1;
-    }
-    return 0;
+    return if a.len < b.len { -1 } else if a.len > b.len { 1 } else { 0 };
 }
