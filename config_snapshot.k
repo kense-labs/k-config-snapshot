@@ -1,7 +1,7 @@
 namespace config_snapshot;
 
 import std;
-import .internal.core;
+import .internal.config_snapshot_core;
 
 struct SnapItem {
     key: u8[..31] = "",
@@ -60,7 +60,7 @@ fn freeze_config(snap: Snapshot&) -> i64 {
     // Insertion sort by key for canonical order-independent digest
     for i in 1..snap.count {
         var j = i;
-        while j > 0 && core::cmp_bytes(snap.items[j - 1].key[..], snap.items[j].key[..]) > 0 {
+        while j > 0 && config_snapshot_core::cmp_bytes(snap.items[j - 1].key[..], snap.items[j].key[..]) > 0 {
             let tmp = snap.items[j - 1];
             snap.items[j - 1] = snap.items[j];
             snap.items[j] = tmp;
@@ -69,10 +69,10 @@ fn freeze_config(snap: Snapshot&) -> i64 {
     }
     var h: u64 = 14695981039346656037;
     for i in snap.count {
-        h = core::fnv1a_step(h, snap.items[i].key[..]);
-        h = core::fnv1a_step(h, "=");
-        h = core::fnv1a_step(h, snap.items[i].val[..]);
-        h = core::fnv1a_step(h, "\n");
+        h = config_snapshot_core::fnv1a_step(h, snap.items[i].key[..]);
+        h = config_snapshot_core::fnv1a_step(h, "=");
+        h = config_snapshot_core::fnv1a_step(h, snap.items[i].val[..]);
+        h = config_snapshot_core::fnv1a_step(h, "\n");
     }
     snap.digest = h;
     snap.frozen = true;

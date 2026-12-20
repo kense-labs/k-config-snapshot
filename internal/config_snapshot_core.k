@@ -1,4 +1,4 @@
-namespace core;
+namespace config_snapshot_core;
 
 import std;
 
