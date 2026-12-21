@@ -37,15 +37,15 @@ fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {
         return 3;
     }
     for i in snap.count {
-        if snap.items[i].key[..] == key {
-            snap.items[i].val = val;
+        if snap.items[(i) & 15].key[..] == key {
+            snap.items[(i) & 15].val = val;
             return 0;
         }
     }
     if snap.count >= 16 {
         return 3;
     }
-    snap.items[snap.count] = SnapItem { key: key, val: val };
+    snap.items[(snap.count) & 15] = SnapItem { key: key, val: val };
     snap.count += 1;
     return 0;
 }
@@ -60,18 +60,18 @@ fn freeze_config(snap: Snapshot&) -> i64 {
     // Insertion sort by key for canonical order-independent digest
     for i in 1..snap.count {
         var j = i;
-        while j > 0 && config_snapshot_core::cmp_bytes(snap.items[j - 1].key[..], snap.items[j].key[..]) > 0 {
-            let tmp = snap.items[j - 1];
-            snap.items[j - 1] = snap.items[j];
-            snap.items[j] = tmp;
+        while j > 0 && config_snapshot_core::cmp_bytes(snap.items[(j - 1) & 15].key[..], snap.items[(j) & 15].key[..]) > 0 {
+            let tmp = snap.items[(j - 1) & 15];
+            snap.items[(j - 1) & 15] = snap.items[(j) & 15];
+            snap.items[(j) & 15] = tmp;
             j -= 1;
         }
     }
     var h: u64 = 14695981039346656037;
     for i in snap.count {
-        h = config_snapshot_core::fnv1a_step(h, snap.items[i].key[..]);
+        h = config_snapshot_core::fnv1a_step(h, snap.items[(i) & 15].key[..]);
         h = config_snapshot_core::fnv1a_step(h, "=");
-        h = config_snapshot_core::fnv1a_step(h, snap.items[i].val[..]);
+        h = config_snapshot_core::fnv1a_step(h, snap.items[(i) & 15].val[..]);
         h = config_snapshot_core::fnv1a_step(h, "\n");
     }
     snap.digest = h;
