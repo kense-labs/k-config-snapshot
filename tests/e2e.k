@@ -3,15 +3,21 @@ import config_snapshot from "..";
 
 fn main() {
     var s1 = config_snapshot::Snapshot { .. };
+    assert(!config_snapshot::is_frozen(s1));
     assert(config_snapshot::set_entry(s1, "port", "8080") == 0);
     assert(config_snapshot::set_entry(s1, "host", "127.0.0.1") == 0);
-    assert(config_snapshot::freeze_config(s1) == 0 && s1.frozen && s1.digest != 0);
+    assert(config_snapshot::has_entry(s1, "port") && !config_snapshot::has_entry(s1, "missing"));
+    let pv, pok = config_snapshot::get_entry(s1, "port");
+    let _, mok = config_snapshot::get_entry(s1, "missing");
+    assert(pok && pv == "8080" && !mok);
+    assert(config_snapshot::freeze_config(s1) == 0 && config_snapshot::is_frozen(s1) && s1.digest != 0);
 
     // Different insertion order produces identical canonical digest
     var s2 = config_snapshot::Snapshot { .. };
     assert(config_snapshot::set_entry(s2, "host", "127.0.0.1") == 0);
     assert(config_snapshot::set_entry(s2, "port", "8080") == 0);
-    assert(config_snapshot::freeze_config(s2) == 0 && s2.digest == s1.digest);
+    assert(!config_snapshot::snapshots_equal(s1, s2));
+    assert(config_snapshot::freeze_config(s2) == 0 && config_snapshot::snapshots_equal(s1, s2));
 
     // Mutation after freeze rejected
     let rc_m = config_snapshot::set_entry(s1, "host", "0.0.0.0");

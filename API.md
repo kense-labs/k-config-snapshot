@@ -3,7 +3,12 @@
 建议导入名为 `config_snapshot`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-freeze_config(input, options) -> Result
+set_entry(snap, key, val) -> i64
+get_entry(snap, key) -> (const u8[:], bool)
+has_entry(snap, key) -> bool
+is_frozen(snap) -> bool
+freeze_config(snap) -> i64
+snapshots_equal(a, b) -> bool
 snapshot_diagnostic(error) -> Diagnostic
 ```
 

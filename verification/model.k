@@ -31,12 +31,12 @@ fn main() {
                         let rc = config_snapshot::set_entry(snap, "d", "4");
                         expected = !(pre_freeze == 1 && count > 0);
                         actual = rc == 0;
-                        post = if expected { snap.count == count + 1 } else { snap.frozen && snap.count == count };
+                        post = if expected { snap.count == count + 1 && config_snapshot::has_entry(snap, "d") } else { config_snapshot::is_frozen(snap) && snap.count == count };
                     } else {
                         let rc = config_snapshot::freeze_config(snap);
                         expected = count > 0 && pre_freeze == 0;
                         actual = rc == 0;
-                        post = if expected { snap.frozen && snap.digest != 0 } else { rc != 0 };
+                        post = if expected { config_snapshot::is_frozen(snap) && snap.digest != 0 && config_snapshot::snapshots_equal(snap, snap) } else { rc != 0 };
                     }
                     law(idx, expected, actual, post);
                     idx += 1;

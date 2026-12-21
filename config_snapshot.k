@@ -15,7 +15,7 @@ struct Snapshot {
     digest: u64          = 0,
 }
 
-fn snapshot_diagnostic(rc: i64) -> const u8[:] {
+inline fn snapshot_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -28,9 +28,34 @@ fn snapshot_diagnostic(rc: i64) -> const u8[:] {
     return "invalid_entry";
 }
 
-fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {
-    let locked = snap.frozen;
-    if locked {
+inline fn is_frozen(snap: Snapshot&) -> bool {
+    return snap.frozen;
+}
+
+inline fn get_entry(snap: Snapshot&, key: const u8[:]) -> const u8[:], bool {
+    for i in snap.count {
+        if snap.items[(i) & 15].key[..] == key {
+            return snap.items[(i) & 15].val[..], true;
+        }
+    }
+    return "", false;
+}
+
+inline fn has_entry(snap: Snapshot&, key: const u8[:]) -> bool {
+    for i in snap.count {
+        if snap.items[(i) & 15].key[..] == key {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn snapshots_equal(a: Snapshot&, b: Snapshot&) -> bool {
+    return a.frozen && b.frozen && a.count == b.count && a.digest == b.digest;
+}
+
+inline fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {
+    if snap.frozen {
         return 1;
     }
     if key.len == 0 || key.len > 31 || val.len > 63 {
