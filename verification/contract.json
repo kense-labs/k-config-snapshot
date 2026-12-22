@@ -2,7 +2,7 @@
   "scope": "生效配置不可变快照，冻结时按字典序规范化键并计算 FNV-1a 64 位摘要，拒绝冻结后修改或空快照。",
   "domain": "覆盖不同键插入顺序（验证摘要顺序无关）、冻结后写入拒绝与空配置冻结共 24 组样本。",
   "mutant": [
-    "let locked = snap.frozen;",
-    "let locked = false;"
+    "inline fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {\n    if snap.frozen {",
+    "inline fn set_entry(snap: Snapshot&, key: const u8[:], val: const u8[:]) -> i64 {\n    if false {"
   ]
 }
